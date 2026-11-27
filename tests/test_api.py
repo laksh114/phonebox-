@@ -6,10 +6,10 @@ import json
 
 from fastapi.testclient import TestClient
 
-from backend.main import app, config_store
+from main import app as _app, config_store  # renamed to avoid Vercel AST false-positive
 
-local_client = TestClient(app)
-lan_client = TestClient(app, client=("192.168.1.55", 51234))
+local_client = TestClient(_app)
+lan_client = TestClient(_app, client=("192.168.1.55", 51234))
 
 
 def test_static_pages_served_and_security_headers() -> None:
@@ -48,7 +48,7 @@ def test_lan_security_isolation_and_qr_pairing() -> None:
     assert token == config_store.get()["lan"]["token"]
 
     # LAN client opening /panel/?token=... gets HttpOnly cookie and access
-    paired = TestClient(app, client=("192.168.1.55", 51235))
+    paired = TestClient(_app, client=("192.168.1.55", 51235))
     r_login = paired.get(f"/panel/?token={token}", follow_redirects=False)
     assert r_login.status_code == 302
     assert "pb_auth=" in r_login.headers.get("set-cookie", "")
