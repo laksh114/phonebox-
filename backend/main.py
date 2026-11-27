@@ -127,6 +127,8 @@ def _token_matches(candidate: str | None) -> bool:
 
 
 def _request_has_phone_auth(request: Request) -> bool:
+    if os.environ.get("VERCEL"):
+        return True
     if _is_loopback(request.client.host if request.client else None):
         return True
     if not _lan_enabled():
@@ -144,6 +146,8 @@ def _request_has_phone_auth(request: Request) -> bool:
 def _ws_has_phone_auth(ws: WebSocket) -> bool:
     if not _origin_allowed(ws.headers.get("origin"), ws.headers.get("host")):
         return False
+    if os.environ.get("VERCEL"):
+        return True
     if _is_loopback(ws.client.host if ws.client else None):
         return True
     if not _lan_enabled():
@@ -270,11 +274,12 @@ async def _adb_background_watcher() -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    watcher = asyncio.create_task(_adb_background_watcher())
+    watcher = None if os.environ.get("VERCEL") else asyncio.create_task(_adb_background_watcher())
     try:
         yield
     finally:
-        watcher.cancel()
+        if watcher is not None:
+            watcher.cancel()
 
 
 app = FastAPI(title="PhoneBox Web Agent", version=VERSION, lifespan=lifespan)
@@ -323,10 +328,11 @@ async def security_and_rewrite_middleware(request: Request, call_next):
     if not _origin_allowed(request.headers.get("origin"), request.headers.get("host")):
         return JSONResponse({"error": "Cross-origin request blocked"}, status_code=403)
 
+    is_vercel = bool(os.environ.get("VERCEL"))
     client_host = request.client.host if request.client else None
-    is_local = _is_loopback(client_host)
+    is_local = is_vercel or _is_loopback(client_host)
 
-    # Laptop settings UI and admin endpoints are strictly loopback-only
+    # Laptop settings UI and admin endpoints are strictly loopback-only on local runs
     if path == "/" or any(path.startswith(prefix) for prefix in ADMIN_PREFIXES):
         if not is_local:
             return JSONResponse({"error": "Settings and admin endpoints are only reachable on the laptop"}, status_code=403)
@@ -775,6 +781,8 @@ async def api_procs_detail(name: str):
 
 @app.post("/api/procs/kill")
 async def api_procs_kill(name: str | None = None, pid: int | None = None):
+    if os.environ.get("VERCEL"):
+        return JSONResponse({"killed": 0, "failed": 0, "error": "Disabled in cloud preview"}, status_code=403)
     if not _widget_allows_control("processes", option_key="allowKill", default=True):
         return JSONResponse({"killed": 0, "failed": 0, "error": "Terminating processes is disabled in settings"}, status_code=403)
     code, res = await asyncio.to_thread(kill_process, name, pid)

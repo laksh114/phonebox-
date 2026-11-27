@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import secrets
+import tempfile
 import threading
 from pathlib import Path
 from typing import Any
@@ -12,7 +14,7 @@ from typing import Any
 from backend.config import BASE_DIR, PORT
 
 AGENT_ASSETS = BASE_DIR / "agent_assets"
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(tempfile.gettempdir()) / "phonebox_data" if os.environ.get("VERCEL") else (BASE_DIR / "data")
 CONFIG_PATH = DATA_DIR / "config.json"
 
 

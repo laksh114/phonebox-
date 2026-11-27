@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import ctypes
+import sys
 import threading
 from contextlib import contextmanager
 from typing import Any
 
-import comtypes
-from pycaw.constants import AudioDeviceState
-from pycaw.pycaw import AudioUtilities
+if sys.platform == "win32":
+    import comtypes
+    from pycaw.constants import AudioDeviceState
+    from pycaw.pycaw import AudioUtilities
+else:
+    comtypes = None
+    AudioDeviceState = None
+    AudioUtilities = None
 
 # Win32 virtual key codes for media transport
 VK_MEDIA_NEXT_TRACK = 0xB0
@@ -23,6 +29,8 @@ _com_tls = threading.local()
 
 @contextmanager
 def _com_context():
+    if comtypes is None:
+        raise RuntimeError("Windows Core Audio is unavailable on this platform")
     if not getattr(_com_tls, "initialized", False):
         comtypes.CoInitialize()
         _com_tls.initialized = True

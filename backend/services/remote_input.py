@@ -9,17 +9,23 @@ import os
 import re
 import shlex
 import subprocess
+import sys
 import time
 from typing import Any
 
-import mss
-import pyautogui
 from PIL import Image, ImageDraw, ImageGrab
 
 from backend.services.audio_control import set_master_volume
 
-pyautogui.FAILSAFE = False
-pyautogui.PAUSE = 0
+if sys.platform == "win32":
+    import mss
+    import pyautogui
+
+    pyautogui.FAILSAFE = False
+    pyautogui.PAUSE = 0
+else:
+    mss = None
+    pyautogui = None
 
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 HWND_BROADCAST = 0xFFFF
@@ -53,8 +59,8 @@ def _locked_placeholder_jpeg(width: int = 960, height: int = 540) -> bytes:
     img = Image.new("RGB", (width, height), (12, 16, 24))
     draw = ImageDraw.Draw(img)
     draw.rectangle([24, 24, width - 24, height - 24], outline=(45, 212, 191), width=2)
-    draw.text((48, height // 2 - 20), "Laptop screen is locked or protected (BitBlt access denied)", fill=(238, 242, 246))
-    draw.text((48, height // 2 + 12), "Unlock your laptop or use Trackpad / Keyboard / Shortcuts below.", fill=(148, 163, 184))
+    draw.text((48, height // 2 - 20), "Laptop screen is locked or running in cloud preview mode", fill=(238, 242, 246))
+    draw.text((48, height // 2 + 12), "Run start-phonebox.ps1 locally on Windows for live desktop streaming.", fill=(148, 163, 184))
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=70)
     return buf.getvalue()
@@ -63,12 +69,15 @@ def _locked_placeholder_jpeg(width: int = 960, height: int = 540) -> bytes:
 def capture_screen_jpeg(quality: int = 62, max_width: int = 1280) -> tuple[bytes, int, int]:
     """Capture the primary laptop monitor as compressed JPEG bytes and return (bytes, width, height)."""
     img: Image.Image | None = None
-    try:
-        with mss.MSS() as sct:
-            monitor = sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]
-            raw = sct.grab(monitor)
-            img = Image.frombytes("RGB", raw.size, raw.bgra, "raw", "BGRX")
-    except Exception:
+    if mss is not None:
+        try:
+            with mss.MSS() as sct:
+                monitor = sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]
+                raw = sct.grab(monitor)
+                img = Image.frombytes("RGB", raw.size, raw.bgra, "raw", "BGRX")
+        except Exception:
+            img = None
+    if img is None and sys.platform == "win32":
         try:
             img = ImageGrab.grab()
         except Exception:
@@ -108,6 +117,8 @@ def _norm_coord(val: Any) -> float | None:
 
 def execute_trackpad(msg: dict[str, Any]) -> None:
     """Execute a PhoneBox trackpad or remote-screen input message."""
+    if pyautogui is None:
+        return
     action = str(msg.get("type") or msg.get("action") or "").lower()
     if not action:
         return
@@ -174,6 +185,8 @@ def execute_trackpad(msg: dict[str, Any]) -> None:
 
 def type_text(text: str) -> None:
     """Type dictated or remote text onto the active laptop window."""
+    if pyautogui is None:
+        return
     cleaned = re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", text)[:1000]
     if cleaned:
         pyautogui.write(cleaned, interval=0.01)
@@ -181,21 +194,26 @@ def type_text(text: str) -> None:
 
 def send_hotkey_combo(combo: str) -> None:
     """Send a '+' separated combo like 'Ctrl+Alt+H' or 'Alt+Tab'."""
+    if pyautogui is None:
+        return
     parts = [KEY_ALIASES.get(p.strip().lower(), p.strip().lower()) for p in combo.split("+") if p.strip()]
     if parts:
         pyautogui.hotkey(*parts)
 
 
 def lock_workstation() -> None:
-    ctypes.windll.user32.LockWorkStation()
+    if sys.platform == "win32":
+        ctypes.windll.user32.LockWorkStation()
 
 
 def monitor_off() -> None:
-    ctypes.windll.user32.SendMessageW(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, 2)
+    if sys.platform == "win32":
+        ctypes.windll.user32.SendMessageW(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, 2)
 
 
 def show_desktop() -> None:
-    pyautogui.hotkey("winleft", "d")
+    if pyautogui is not None:
+        pyautogui.hotkey("winleft", "d")
 
 
 def set_display_brightness(level: int) -> bool:
