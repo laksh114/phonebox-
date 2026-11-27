@@ -1,0 +1,18 @@
+# Python virtual environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime configuration & secrets (generated locally on first run)
+data/
+*.log
+.env
+.env.*
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
