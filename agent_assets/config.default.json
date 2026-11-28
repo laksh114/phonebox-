@@ -1,13 +1,8 @@
 {
-  // PhoneBox settings. Easiest to edit from the tray icon > Settings (http://127.0.0.1:8765).
-  // Manual edits are picked up on the next request; no restart needed.
-  // Only use the phone with this serial number (null = every connected Android device)
   "deviceSerial": null,
   "ignoredDeviceSerials": [],
   "libreHardwareMonitorPort": 8085,
-  // Path to adb.exe (null = searched in PATH, the Android SDK and winget locations)
   "adbPath": null,
-  // Weather location (Open-Meteo, no API key required) and the temperature unit: "celsius" or "fahrenheit"
   "weather": {
     "city": "Tallinn",
     "lat": 59.437,
@@ -15,57 +10,32 @@
     "unit": "celsius",
     "model": ""
   },
-  // Claude Code chats in the sessions widget. Both are off, because they come from your prompts: "shareSessionTitles" shows each
-  // chat's title on the phone (without it only the folder name is shown and no title is read); "shareConversation" lets the phone
-  // open a session's recent messages and steps (nothing is read from a chat file and nothing is sent). Windows: "watchWsl" also shows the sessions
-  // of Claude Code inside the running WSL distros, and uses its sign-in there for the quota when Windows has none (off by default).
   "claude": {
     "shareSessionTitles": false,
     "shareConversation": false,
     "watchWsl": false,
     "extraCredentialDirs": []
   },
-  // Phone bridge (macOS): all off, because they move what you copy and the text of your messages between this computer and the
-  // paired phone; the PhoneBox app has its own switch too, and both must be on. "clipboard" shares copied text both ways;
-  // "notifications" shows the phone's call, message and app notifications here; "copyCodes" (needs "notifications") puts a
-  // one-time code from a message on the clipboard.
   "bridge": {
     "clipboard": false,
     "notifications": false,
     "copyCodes": false
   },
-  // Ping target for the ping metric and the "ping high" rule, every 5 s (empty = off)
   "ping": {
     "host": "1.1.1.1",
     "adapters": []
   },
-  // Discord widget: talks to the Discord desktop app on this computer. Create an application at discord.com/developers/applications, add the redirect http://127.0.0.1, and enter its client ID and secret (see docs/DISCORD.md). "allowControl" lets shortcuts and custom widgets mute, deafen, leave and join without a Discord widget (off by default). screenShare (off by default) lets the phone start and stop screen shares; it asks Discord for the rpc.screenshare scopes, so Discord asks you to approve PhoneBox again
-  "discord": {
-    "enabled": false,
-    "clientId": null,
-    "clientSecret": null,
-    "allowControl": false,
-    "screenShare": false,
-    "chat": false
-  },
-  // Cursor agent chats on the AI sessions widget (off by default). Windows: "watchWsl" also reads the chats of projects opened over Remote - WSL, in the running distros (off by default). "phoneApprovals" sends the commands and MCP tool calls of the Cursor agent to the phone for Allow / Deny (needs the hook from Settings › General; off by default)
-  "cursor": {
-    "sessions": false,
-    "watchWsl": false,
-    "phoneApprovals": false
-  },
-  // Antigravity chats on the AI sessions widget (off by default)
-  "antigravity": {
-    "sessions": false,
-    "shareSessionTitles": false
-  },
-  // Live Codex quotas read through the Codex CLI (off by default; Settings › General › AI quotas & CodexBar)
+  "enabled": false,
+  "clientId": null,
+  "clientSecret": null,
+  "allowControl": false,
+  "screenShare": false,
+  "chat": false,
+  "sessions": false,
+  "phoneApprovals": false,
   "codexBar": {
     "codexLiveQuota": false
   },
-  // OpenCode permission prompts on the phone: Allow (once or always) and Deny, read from OpenCode's
-  // background service on 127.0.0.1. Off by default: set "phoneApprovals": true (or Settings › General) to let
-  // the phone answer. "watchWsl" adds OpenCode inside running WSL distros, "shareSessionTitles" the session titles.
   "opencode": {
     "phoneApprovals": false,
     "sessions": false,
@@ -81,13 +51,9 @@
     "onlyWhenAway": false,
     "timeoutSec": 90
   },
-  // App console widget (Windows): keys and dial bindings per app, matched by the focused window's process name
   "console": {
     "profiles": []
   },
-  // Phone mic (Windows, off by default): the phone's microphone played into a virtual cable ("endpoint", e.g. VB-CABLE's CABLE Input),
-  // so apps pick the cable's other end as their microphone. Settings › General › Phone mic › Set up turns it on and fetches
-  // scrcpy-server 5.0.1 from GitHub if it is missing ("serverPath": null = the copy next to this file)
   "phoneMic": {
     "enabled": false,
     "source": "mic-camcorder",
@@ -98,21 +64,17 @@
     "serverPath": null,
     "startMuted": false
   },
-  // Steam friends widget: enter your SteamID64 and a user Web API key in Settings › General (see docs/STEAM.md)
   "steam": {
     "enabled": false,
     "steamId": null,
     "apiKey": null
   },
-  // Night mode: between these times the screen dims and only the clock stays. Tap to wake it for 30 s.
   "night": {
     "enabled": true,
     "start": "00:30",
     "end": "07:30",
     "brightness": 0.02
   },
-  // Clock seconds, return to the first page after N idle seconds (0 = never), vibrate on session events, a message when a session finishes,
-  // switch pages with the phone's volume keys
   "display": {
     "showSeconds": true,
     "weekStart": "monday",
@@ -141,16 +103,12 @@
     "standby": "off",
     "standbyGraceSec": 30
   },
-  // Plex music control (Caldera Amp or another Plex Companion player): the server address and token, and the player address.
-  // None of these go to the phone; the token is sent only to the server, never to the player.
   "controls": {
     "plexUrl": null,
     "plexToken": null,
     "plexPlayerUrl": "http://127.0.0.1:32500"
   },
-  // Photo frame widget: "source" is "folder" or "immich". A folder source shows "folder" (empty = off) and whether subfolders count;
-  // an Immich source shows one album ("immichAlbum" is its id) of the server at "immichUrl", read with the API key "immichKey". None of these go to the phone.
-  "photos": {
+  "media": {
     "source": "folder",
     "folder": "",
     "subfolders": true,
@@ -159,48 +117,25 @@
     "immichAlbum": "",
     "immichAlbumName": ""
   },
-  // IP cameras for the Camera widget: { "id", "name", "url": "rtsp://user:password@host:554/…", "transport": "tcp" | "udp", "fps": 1 to 10 (5) }.
-  // "ffmpeg": its full path, or empty to find it in PATH. The addresses never go to the phone.
   "cameras": {
     "ffmpeg": "",
     "sources": []
   },
-  // Pages in the order they appear on the phone. Each page is a 12 x 6 grid of widgets; the settings page has a
-  // visual editor. { "template": "<id>" } creates a page from templates.json (home, ai, work, system, procs, deck,
-  // music, clock, focus, world, dashboard, devops, feeds, ambient, markets, daily, status, calm) and is replaced by
-  // its widgets on the first save.
+  "lan": {
+    "enabled": true,
+    "token": null
+  },
   "pages": [
-    {
-      "template": "home"
-    },
-    {
-      "template": "screen"
-    },
-    {
-      "template": "system"
-    },
-    {
-      "template": "audio-deck"
-    },
-    {
-      "template": "deck"
-    },
-    {
-      "template": "focus"
-    },
-    {
-      "template": "music"
-    },
-    {
-      "template": "procs"
-    },
-    {
-      "template": "world",
-      "enabled": false
-    }
+    { "template": "home" },
+    { "template": "screen" },
+    { "template": "system" },
+    { "template": "audio-deck" },
+    { "template": "deck" },
+    { "template": "focus" },
+    { "template": "music" },
+    { "template": "procs" },
+    { "template": "world", "enabled": false }
   ],
-  // Shortcut keys. The phone only sends the "id"; commands live in this file only.
-  // cmd: a program, a URL / shell: / ms-settings: address, or builtin:lock | builtin:monitor-off | builtin:mute
   "shortcuts": [
     {
       "id": "terminal",
