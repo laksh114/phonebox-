@@ -1,7 +1,14 @@
 {
   "version": 2,
   "env": {
+    "PHONEBOX_CLOUD": "1",
     "VERCEL": "1"
+  },
+  "build": {
+    "env": {
+      "PHONEBOX_CLOUD": "1",
+      "VERCEL": "1"
+    }
   },
   "builds": [
     {

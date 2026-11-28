@@ -98,12 +98,12 @@ def _is_loopback(host: str | None) -> bool:
 def _is_vercel() -> bool:
     """True when running inside any Vercel serverless runtime.
 
-    Vercel sets VERCEL=1 on Node runtimes but it may be absent on Python
-    runtimes.  VERCEL_ENV is set on ALL runtimes (production / preview /
-    development) and is the safest indicator.
+    PHONEBOX_CLOUD=1 is explicitly set in vercel.json and is 100% reliable.
+    The VERCEL_* vars are fallbacks for other Vercel runtimes.
     """
     return bool(
-        os.environ.get("VERCEL")
+        os.environ.get("PHONEBOX_CLOUD")   # set explicitly in vercel.json — most reliable
+        or os.environ.get("VERCEL")
         or os.environ.get("VERCEL_ENV")
         or os.environ.get("VERCEL_REGION")
         or os.environ.get("VERCEL_URL")
@@ -345,7 +345,8 @@ async def security_and_rewrite_middleware(request: Request, call_next):
 
     is_vercel = bool(_is_vercel())
     client_host = request.client.host if request.client else None
-    is_local = is_vercel or _is_loopback(client_host)
+    # client is None when behind a serverless proxy (Vercel, AWS Lambda, etc.)
+    is_local = is_vercel or client_host is None or _is_loopback(client_host)
 
     # Laptop settings UI and admin endpoints are strictly loopback-only on local runs
     if path == "/" or any(path.startswith(prefix) for prefix in ADMIN_PREFIXES):
